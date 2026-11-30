@@ -61,8 +61,8 @@ resource "mongodbatlas_advanced_cluster" "upgrade_from_free_cluster" {
           region_name   = var.region
           provider_name = "AWS"
           electable_specs = {
-            node_count    = 3
             instance_size = "M10"
+            node_count    = 3
           }
         }
       ]
@@ -86,8 +86,8 @@ resource "mongodbatlas_advanced_cluster" "upgrade_from_free_cluster_with_variabl
           region_name   = var.region
           provider_name = var.provider_name
           electable_specs = {
-            node_count    = 3
             instance_size = var.instance_size
+            node_count    = 3
           }
         }
       ]

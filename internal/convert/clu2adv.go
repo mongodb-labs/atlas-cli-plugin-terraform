@@ -119,8 +119,8 @@ func createDefaultRepSpec(resourceb *hclwrite.Body, root attrVals) error {
 	configb.SetAttributeRaw(nProviderName, root.req[nProviderName])
 
 	electableSpecb := hclwrite.NewEmptyFile().Body()
-	electableSpecb.SetAttributeValue(nNodeCount, cty.NumberIntVal(valDefaultNodeCount))
 	setSpecAttrs(electableSpecb, root)
+	electableSpecb.SetAttributeValue(nNodeCount, cty.NumberIntVal(valDefaultNodeCount))
 	configb.SetAttributeRaw(nElectableSpecs, hcl.TokensObject(electableSpecb))
 	if autoScaling := getAutoScalingOpt(root.opt); autoScaling != nil {
 		configb.SetAttributeRaw(nAutoScaling, autoScaling)

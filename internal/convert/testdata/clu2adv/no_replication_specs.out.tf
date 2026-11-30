@@ -10,11 +10,11 @@ resource "mongodbatlas_advanced_cluster" "no_replication_specs" {
           region_name   = "US_EAST_1"
           provider_name = "AWS"
           electable_specs = {
-            node_count      = 3
             instance_size   = "M30"
             disk_size_gb    = 100
             ebs_volume_type = "PROVISIONED"
             disk_iops       = 3000
+            node_count      = 3
           }
           auto_scaling = {
             disk_gb_enabled            = true
