@@ -464,9 +464,6 @@ func popRootAttrs(body *hclwrite.Body) (attrVals, error) {
 			nInstanceSizeSrc,
 		}
 		optNames = []string{
-			nElectableNodes,
-			nReadOnlyNodes,
-			nAnalyticsNodes,
 			nDiskSizeGB,
 			nDiskGBEnabledSrc,
 			nComputeEnabledSrc,

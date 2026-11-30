@@ -3,7 +3,7 @@ resource "mongodbatlas_cluster" "no_replication_specs" {
   name                                            = var.cluster_name
   provider_name                                   = "AWS"
   provider_region_name                            = "US_EAST_1"
-  provider_instance_size_name                     = "M10"
+  provider_instance_size_name                     = "M30"
   disk_size_gb                                    = 100
   provider_disk_iops                              = 3000
   provider_volume_type                            = "PROVISIONED"
