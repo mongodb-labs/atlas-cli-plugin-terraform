@@ -1,5 +1,9 @@
 ## (Unreleased)
 
+BUG FIXES:
+
+* Fixes `clusterToAdvancedCluster` (clu2adv) dropping root `disk_size_gb`, `provider_disk_iops`, `provider_volume_type` and auto-scaling settings when a cluster has no `replication_specs`.
+
 ## 1.2.0 (Sep 15, 2025)
 
 ENHANCEMENTS:

@@ -116,16 +116,15 @@ func createDefaultRepSpec(resourceb *hclwrite.Body, root attrVals) error {
 	if err := hcl.MoveAttr(resourceb, configb, nRegionNameSrc, nRegionName, errRoot); err != nil {
 		return err
 	}
-	if providerNameTokens, found := root.req[nProviderName]; found {
-		configb.SetAttributeRaw(nProviderName, providerNameTokens)
-	}
+	configb.SetAttributeRaw(nProviderName, root.req[nProviderName])
 
 	electableSpecb := hclwrite.NewEmptyFile().Body()
-	if instanceSizeTokens, found := root.req[nInstanceSizeSrc]; found {
-		electableSpecb.SetAttributeRaw(nInstanceSize, instanceSizeTokens)
-	}
+	setSpecAttrs(electableSpecb, root)
 	electableSpecb.SetAttributeValue(nNodeCount, cty.NumberIntVal(valDefaultNodeCount))
 	configb.SetAttributeRaw(nElectableSpecs, hcl.TokensObject(electableSpecb))
+	if autoScaling := getAutoScalingOpt(root.opt); autoScaling != nil {
+		configb.SetAttributeRaw(nAutoScaling, autoScaling)
+	}
 
 	repSpecsb := hclwrite.NewEmptyFile().Body()
 	repSpecsb.SetAttributeRaw(nConfig, hcl.TokensArraySingle(configb))
@@ -359,21 +358,26 @@ func processSpec(configb *hclwrite.Body, configSrc *hclwrite.Block,
 		return
 	}
 	fileb.SetAttributeRaw(nNodeCount, count.Expr().BuildTokens(nil))
-	fileb.SetAttributeRaw(nInstanceSize, root.req[nInstanceSizeSrc])
-	if root.opt[nDiskSizeGB] != nil {
-		fileb.SetAttributeRaw(nDiskSizeGB, root.opt[nDiskSizeGB])
-	}
-	if root.opt[nEBSVolumeTypeSrc] != nil {
-		fileb.SetAttributeRaw(nEBSVolumeType, root.opt[nEBSVolumeTypeSrc])
-	}
-	if root.opt[nDiskIOPSSrc] != nil {
-		fileb.SetAttributeRaw(nDiskIOPS, root.opt[nDiskIOPSSrc])
-	}
+	setSpecAttrs(fileb, root)
 	tokens := hcl.TokensObject(fileb)
 	if isDynamicBlock {
 		tokens = append(hcl.TokensFromExpr(fmt.Sprintf("%s == 0 ? null :", hcl.GetAttrExpr(count))), tokens...)
 	}
 	configb.SetAttributeRaw(specName, tokens)
+}
+
+// setSpecAttrs copies the root attributes common to all specs into a spec body.
+func setSpecAttrs(specb *hclwrite.Body, root attrVals) {
+	specb.SetAttributeRaw(nInstanceSize, root.req[nInstanceSizeSrc])
+	if root.opt[nDiskSizeGB] != nil {
+		specb.SetAttributeRaw(nDiskSizeGB, root.opt[nDiskSizeGB])
+	}
+	if root.opt[nEBSVolumeTypeSrc] != nil {
+		specb.SetAttributeRaw(nEBSVolumeType, root.opt[nEBSVolumeTypeSrc])
+	}
+	if root.opt[nDiskIOPSSrc] != nil {
+		specb.SetAttributeRaw(nDiskIOPS, root.opt[nDiskIOPSSrc])
+	}
 }
 
 func getAutoScalingOpt(opt map[string]hclwrite.Tokens) hclwrite.Tokens {
@@ -460,9 +464,6 @@ func popRootAttrs(body *hclwrite.Body) (attrVals, error) {
 			nInstanceSizeSrc,
 		}
 		optNames = []string{
-			nElectableNodes,
-			nReadOnlyNodes,
-			nAnalyticsNodes,
 			nDiskSizeGB,
 			nDiskGBEnabledSrc,
 			nComputeEnabledSrc,
