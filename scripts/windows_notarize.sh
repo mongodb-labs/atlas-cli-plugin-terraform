@@ -11,6 +11,6 @@ if [[ -f "$EXE_FILE" ]]; then
     -e GRS_CONFIG_USER1_USERNAME="${ARTIFACTORY_SIGN_USER}" \
     -e GRS_CONFIG_USER1_PASSWORD="${ARTIFACTORY_SIGN_PASSWORD}" \
 		--rm -v "$(pwd)":"$(pwd)" -w "$(pwd)" \
-    "${ARTIFACTORY_REGISTRY}/release-tools-container-registry-local/garasign-jsign" \
+    "${ECR_REGISTRY:-901841024863.dkr.ecr.us-east-1.amazonaws.com}/release-infrastructure/garasign-jsign" \
 		/bin/bash -c "jsign --tsaurl http://timestamp.digicert.com -a ${AUTHENTICODE_KEY_NAME} \"${EXE_FILE}\""
 fi

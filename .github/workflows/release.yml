@@ -38,8 +38,9 @@ jobs:
   release:
     needs: create-tag
     runs-on: ubuntu-latest
-    permissions: 
+    permissions:
       contents: write
+      id-token: write # needed to assume the DevProd Platforms ECR role via OIDC
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -51,20 +52,25 @@ jobs:
           GITHUB_REPOSITORY_NAME: ${{ github.event.repository.name }}
           VERSION: ${{ inputs.version_number }}
         run: make generate-all-manifests
-      - name: Log in to MongoDB Docker registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+      - name: Configure AWS credentials for DevProd Platforms ECR
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5
         with:
-          registry: ${{ secrets.ARTIFACTORY_REGISTRY }}
-          username: ${{ secrets.ARTIFACTORY_USER }}
-          password: ${{ secrets.ARTIFACTORY_PASSWORD }}
+          role-to-assume: ${{ vars.ECR_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Authenticate Docker to DevProd Platforms ECR
+        run: |
+          aws ecr get-login-password --region us-east-1 |
+            docker login --username AWS --password-stdin "${ECR_REGISTRY}"
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de
         with:
-          args: release --clean        
+          args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTHENTICODE_KEY_NAME: ${{ secrets.AUTHENTICODE_KEY_NAME }}
-          ARTIFACTORY_REGISTRY: ${{ secrets.ARTIFACTORY_REGISTRY }}
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
           ARTIFACTORY_SIGN_USER: ${{ secrets.ARTIFACTORY_SIGN_USER }}
           ARTIFACTORY_SIGN_PASSWORD: ${{ secrets.ARTIFACTORY_SIGN_PASSWORD }}
   compliance:
